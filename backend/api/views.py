@@ -3,7 +3,6 @@ from rest_framework.decorators import action, api_view
 from rest_framework.response import Response
 from django.shortcuts import get_object_or_404
 from django.http import HttpResponse
-from reportlab.pdfgen import canvas
 from datetime import datetime
 from decimal import Decimal
 from django.core.mail import EmailMessage

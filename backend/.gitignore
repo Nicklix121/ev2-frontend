@@ -1,12 +1,94 @@
-# Entornos virtuales
+# =========================
+# ENTORNOS VIRTUALES
+# =========================
 venv/
 env/
 .venv/
+ENV/
+env.bak/
 
-# Archivos compilados de Python
+# =========================
+# ARCHIVOS COMPILADOS DE PYTHON
+# =========================
 __pycache__/
-*.pyc
+*.py[cod]
+*$py.class
 
-# Configuración de IDE
+# =========================
+# CONFIGURACIONES DE IDE
+# =========================
 .idea/
 .vscode/
+*.sublime-project
+*.sublime-workspace
+
+# =========================
+# ARCHIVOS DE SISTEMA
+# =========================
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# =========================
+# ARCHIVOS DE ENTORNO / CONFIGURACIÓN LOCAL
+# =========================
+.env
+*.env
+.env.*
+!.env.example
+
+# =========================
+# LOGS Y TEMPORALES
+# =========================
+*.log
+*.out
+*.tmp
+*.bak
+*.swp
+*.swo
+
+# =========================
+# COMPILADOS O BINARIOS
+# =========================
+*.so
+*.dll
+*.dylib
+*.exe
+
+# =========================
+# CACHES Y TEMPORALES DE HERRAMIENTAS
+# =========================
+.mypy_cache/
+pytest_cache/
+.coverage
+coverage.xml
+htmlcov/
+
+# =========================
+# CARPETAS Y ARCHIVOS DE DEPLOY / BUILD
+# =========================
+build/
+dist/
+*.egg-info/
+.eggs/
+
+# =========================
+# ARCHIVOS DE DOCKER / CONTENEDORES
+# =========================
+*.pid
+*.seed
+*.pid.lock
+
+# =========================
+# ARCHIVOS DE BASE DE DATOS LOCALES
+# =========================
+*.sqlite3
+*.db
+*.sqlite
+
+# =========================
+# ARCHIVOS DE API / DOCUMENTACIÓN TEMPORALES
+# =========================
+*.spec
+openapi-generated/
+swagger/

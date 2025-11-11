@@ -1,0 +1,64 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Boleta {{ boleta.mes }}/{{ boleta.anio }}</title>
+    <link rel="stylesheet" href="{% static 'css/boleta.css' %}">
+</head>
+<body>
+    <div class="boleta-container">
+        <header class="boleta-header">
+            <img src="https://upload.wikimedia.org/wikipedia/commons/1/13/Logocge.png" alt="CGE Logo" class="logo">
+            <h1>Boleta de Consumo Eléctrico</h1>
+        </header>
+
+        <section class="boleta-info">
+            <p><strong>Cliente:</strong> {{ boleta.cliente.nombre_razon }}</p>
+            <p><strong>RUT:</strong> {{ boleta.cliente.rut }}</p>
+            <p><strong>Dirección:</strong> {{ boleta.cliente.direccion_facturacion }}</p>
+            <p><strong>Correo:</strong> {{ boleta.cliente.email_contacto }}</p>
+            <p><strong>Periodo:</strong> {{ boleta.mes }}/{{ boleta.anio }}</p>
+        </section>
+
+        <section class="boleta-detalle">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Concepto</th>
+                        <th>Detalle</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>Consumo total (kWh)</td>
+                        <td>{{ boleta.kwh_total }}</td>
+                    </tr>
+                    <tr>
+                        <td>Tarifa base</td>
+                        <td>${{ boleta.tarifa_base }}</td>
+                    </tr>
+                    <tr>
+                        <td>Cargos</td>
+                        <td>${{ boleta.cargos }}</td>
+                    </tr>
+                    <tr>
+                        <td>IVA (19%)</td>
+                        <td>${{ boleta.iva }}</td>
+                    </tr>
+                    <tr class="total">
+                        <td>Total a pagar</td>
+                        <td><strong>${{ boleta.total_pagar }}</strong></td>
+                    </tr>
+                </tbody>
+            </table>
+        </section>
+
+        <footer class="boleta-footer">
+            <p>Estado: {{ boleta.estado|title }}</p>
+            <p>Emitida el {{ boleta.created_at|date:"d/m/Y" }}</p>
+            <p class="gracias">Gracias por su preferencia — CGE</p>
+        </footer>
+    </div>
+</body>
+</html>

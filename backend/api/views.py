@@ -6,6 +6,10 @@ from django.http import HttpResponse
 from reportlab.pdfgen import canvas
 from datetime import datetime
 from decimal import Decimal
+from django.core.mail import EmailMessage
+from django.template.loader import get_template
+from io import BytesIO
+from weasyprint import HTML
 
 from .models import Cliente, Medidor, LecturaConsumo, Boleta
 from .serializers import (
@@ -147,28 +151,50 @@ class BoletaViewSet(viewsets.ModelViewSet):
         serializer = self.get_serializer(queryset, many=True)
         return Response(serializer.data, status=status.HTTP_200_OK)
 
+    @action(detail=True, methods=['post'])
+    def enviar_correo(self, request, pk=None):
+        boleta = get_object_or_404(Boleta, id=pk)
+        cliente = boleta.cliente
+
+        # Renderizamos el HTML de la boleta
+        template = get_template('boletas/boleta_api.html')
+        html_content = template.render({'boleta': boleta})
+        
+        # Generamos el PDF desde HTML
+        pdf_bytes = HTML(string=html_content, base_url=request.build_absolute_uri()).write_pdf()
+
+        # Creamos el correo
+        email = EmailMessage(
+            subject=f"Boleta {boleta.mes}/{boleta.anio}",
+            body=f"Estimado {cliente.nombre_razon}, adjuntamos su boleta del mes {boleta.mes}/{boleta.anio}.",
+            from_email='tu_correo@gmail.com',
+            to=[cliente.email_contacto],
+        )
+
+        # Adjuntamos el PDF
+        email.attach(f"boleta_{boleta.id}.pdf", pdf_bytes, "application/pdf")
+
+        try:
+            email.send()
+            return Response({"status": "Boleta enviada correctamente"})
+        except Exception as e:
+            return Response({"error": str(e)}, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
+
+
 
 
 @api_view(['GET'])
 def descargar_boleta(request, id):
-    #GET /api/boletas/<id>/pdf/
-
     boleta = get_object_or_404(Boleta, id=id)
-    response = HttpResponse(content_type='application/pdf')
+
+    template = get_template('boletas/boleta_api.html')  # tu HTML en templates/boletas/
+    html_content = template.render({'boleta': boleta})
+    
+    pdf_file = HTML(string=html_content, base_url=request.build_absolute_uri()).write_pdf()
+
+    response = HttpResponse(pdf_file, content_type='application/pdf')
     response['Content-Disposition'] = f'attachment; filename="boleta_{id}.pdf"'
-
-    p = canvas.Canvas(response)
-    p.setFont("Helvetica", 12)
-    p.drawString(100, 800, f"Boleta - Cliente: {boleta.cliente.nombre_razon}")
-    p.drawString(100, 780, f"RUT: {boleta.cliente.rut}")
-    p.drawString(100, 760, f"Periodo: {boleta.mes}/{boleta.anio}")
-    p.drawString(100, 740, f"Consumo total (kWh): {boleta.kwh_total}")
-    p.drawString(100, 720, f"Tarifa base: ${boleta.tarifa_base}")
-    p.drawString(100, 700, f"Cargos: ${boleta.cargos}")
-    p.drawString(100, 680, f"IVA: ${boleta.iva}")
-    p.drawString(100, 660, f"Total a pagar: ${boleta.total_pagar}")
-    p.showPage()
-    p.save()
-
     return response
+
+
 
